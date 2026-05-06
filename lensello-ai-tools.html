@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lensello — AI Marketing Tools</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --brand: #534AB7;
+    --brand-light: #EEEDFE;
+    --brand-mid: #AFA9EC;
+    --brand-dark: #3C3489;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --coral: #993C1D;
+    --coral-light: #FAECE7;
+    --text-primary: #1a1a1a;
+    --text-secondary: #6b6b6b;
+    --text-tertiary: #a0a0a0;
+    --bg-primary: #ffffff;
+    --bg-secondary: #f7f6f3;
+    --bg-tertiary: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-hover: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; flex-direction: column; width: 100%; min-height: 100vh; }
+
+  .topbar {
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+  }
+  .logo em { color: var(--brand); font-style: normal; }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .user-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--brand-light);
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .main-layout { display: flex; flex: 1; }
+
+  .sidebar {
+    width: 200px;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+  }
+
+  .nav-section { margin-bottom: 24px; }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    padding: 0 18px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 18px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .nav-item:hover { color: var(--text-primary); background: var(--bg-secondary); }
+  .nav-item.active {
+    color: var(--brand);
+    font-weight: 500;
+    border-left-color: var(--brand);
+    background: var(--brand-light);
+  }
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  /* ── CONTENT AREA ── */
+  .content { flex: 1; padding: 32px; max-width: 900px; }
+
+  /* ── MENU VIEW ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .page-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .tool-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--brand));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+  .tool-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); border-color: var(--border-strong); }
+  .tool-card:hover::before { transform: scaleX(1); }
+
+  .card-caption { --card-accent: #534AB7; }
+  .card-plan { --card-accent: #0F6E56; }
+  .card-enquiry { --card-accent: #993C1D; }
+
+  .tool-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .icon-purple { background: var(--brand-light); }
+  .icon-teal { background: var(--teal-light); }
+  .icon-coral { background: var(--coral-light); }
+
+  .tool-card h3 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .tool-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .open-btn {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .open-btn:hover { background: var(--brand); color: white; border-color: var(--brand); }
+
+  /* ── CHAT VIEW ── */
+  .chat-wrap {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 56px - 64px);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .chat-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-primary);
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    font-size: 12px;
+    color: var(--brand);
+    background: var(--brand-light);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .back-btn:hover { background: var(--brand-mid); }
+
+  .chat-tool-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .chat-tool-badge {
+    font-size: 10px;
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin-left: auto;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .msg-avatar.ai { background: var(--brand-light); color: var(--brand); }
+  .msg-avatar.user { background: var(--brand); color: white; }
+
+  .bubble {
+    max-width: 82%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .bubble.ai {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom-left-radius: 4px;
+  }
+  .bubble.user {
+    background: var(--brand);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+
+  .suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0 4px;
+  }
+  .sug-chip {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    text-align: left;
+  }
+  .sug-chip:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-light); }
+
+  /* Caption output */
+  .caption-block {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .caption-block + .caption-block { margin-top: 6px; }
+  .cap-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--brand);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .cap-text {
+    font-size: 12px;
+    color: var(--text-primary);
+    line-height: 1.6;
+    margin-bottom: 5px;
+  }
+  .cap-tags {
+    font-size: 11px;
+    color: var(--brand);
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .cap-copy {
+    font-size: 11px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .cap-copy:hover { background: var(--brand); color: white; border-color: var(--brand); }
+  .cap-copy.copied { background: var(--teal-light); color: var(--teal); border-color: var(--teal); }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    border-bottom-left-radius: 4px;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--brand-mid);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* Input area */
+  .input-area {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-primary);
+    flex-shrink: 0;
+  }
+  .input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-textarea {
+    flex: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text-primary);
+    resize: none;
+    height: 52px;
+    max-height: 120px;
+    line-height: 1.5;
+    transition: border-color 0.15s;
+  }
+  .chat-textarea:focus { outline: none; border-color: var(--brand); }
+  .chat-textarea::placeholder { color: var(--text-tertiary); }
+
+  .send-btn {
+    height: 40px;
+    padding: 0 18px;
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: var(--brand-dark); }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .input-hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .content { padding: 16px; }
+    .tools-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo"><em>Lensello</em></div>
+    <div class="user-pill">
+      <div class="user-avatar" id="userInitials">SM</div>
+      <span id="userName">Sarah Mitchell</span>
+    </div>
+  </div>
+
+  <div class="main-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="nav-section">
+        <span class="nav-label">Main</span>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.4"/></svg>
+          Dashboard
+        </div>
+        <div class="nav-item active" onclick="showView('menu')">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 4C2 2.9 2.9 2 4 2h8c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V4z" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M5 5.5h3M5 10.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          AI tools
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v8a1 1 0 01-1 1H3a1 1 0 01-1-1V3z" stroke="currentColor" stroke-width="1.5"/><path d="M2 3l6 5 6-5" stroke="currentColor" stroke-width="1.5"/></svg>
+          Enquiries
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 2V1M11 2V1M1 6h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Calendar
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M13 4H3a1 1 0 00-1 1v7a1 1 0 001 1h10a1 1 0 001-1V5a1 1 0 00-1-1z" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8.5" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+          CRM
+        </div>
+      </div>
+      <div class="nav-section">
+        <span class="nav-label">Account</span>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Profile
+        </div>
+        <div class="nav-item">
+          <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1l1.8 3.6L14 5.3l-3 2.9.7 4.1L8 10.4l-3.7 1.9.7-4.1-3-2.9 4.2-.7L8 1z" stroke="currentColor" stroke-width="1.5"/></svg>
+          Settings
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- MENU VIEW -->
+      <div class="view active" id="view-menu">
+        <h1 class="page-heading">AI marketing tools</h1>
+        <p class="page-sub">Choose a tool to get started. Each one is powered by AI and built specifically for wedding photographers.</p>
+        <div class="tools-grid">
+
+          <div class="tool-card card-caption" onclick="openChat('caption')">
+            <div class="tool-icon-wrap icon-purple">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="3" rx="1.5" fill="#534AB7"/><rect x="2" y="8.5" width="11" height="2.5" rx="1.25" fill="#534AB7"/><rect x="2" y="14" width="13" height="2.5" rx="1.25" fill="#AFA9EC"/></svg>
+            </div>
+            <h3>Caption generator</h3>
+            <p>Write 3 platform-specific captions tailored to your style, audience, and the story you want to tell.</p>
+            <button class="open-btn">Open tool →</button>
+          </div>
+
+          <div class="tool-card card-plan" onclick="openChat('plan')">
+            <div class="tool-icon-wrap icon-teal">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="#0F6E56"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="#9FE1CB"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="#9FE1CB"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="#0F6E56"/></svg>
+            </div>
+            <h3>90-day marketing plan</h3>
+            <p>Get a personalised action plan built around your location, experience level, and booking goals.</p>
+            <button class="open-btn">Open tool →</button>
+          </div>
+
+          <div class="tool-card card-enquiry" onclick="openChat('enquiry')">
+            <div class="tool-icon-wrap icon-coral">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 5h14v10a1 1 0 01-1 1H4a1 1 0 01-1-1V5z" fill="#F5C4B3"/><path d="M3 5l7 6 7-6" stroke="#993C1D" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Enquiry reply assistant</h3>
+            <p>Paste a new enquiry and get a warm, personalised reply drafted and ready to send in seconds.</p>
+            <button class="open-btn">Open tool →</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- CHAT VIEW -->
+      <div class="view" id="view-chat">
+        <div class="chat-wrap">
+          <div class="chat-header">
+            <button class="back-btn" onclick="showView('menu')">← Back to tools</button>
+            <span class="chat-tool-name" id="chatToolName">Caption generator</span>
+            <span class="chat-tool-badge">Powered by Lensello AI</span>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="input-area">
+            <div class="input-row">
+              <textarea
+                class="chat-textarea"
+                id="chatInput"
+                placeholder="Type your request here..."
+                onkeydown="handleKey(event)"
+              ></textarea>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                Send
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="input-hint">Press Enter to send · Shift+Enter for new line</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURATION — DEVELOPER: UPDATE THESE VALUES
+// ============================================================
+const CONFIG = {
+  // Replace these with your actual Zapier Webhook URLs
+  // You get these from Zapier → Your Zap → Trigger → Catch Hook → Webhook URL
+  webhooks: {
+    caption:  'https://hooks.zapier.com/hooks/catch/27483346/uv7qjl1/',
+    plan:     'https://hooks.zapier.com/hooks/catch/27483346/4yofwef/',
+    enquiry:  'https://hooks.zapier.com/hooks/catch/27483346/4yofqx5/'
+  },
+  // Photographer name shown in the top bar
+  // In GHL this can be replaced with a dynamic merge field like {{contact.first_name}}
+  photographerName: 'Sarah Mitchell',
+  photographerInitials: 'SM'
+};
+// ============================================================
+// END CONFIGURATION
+// ============================================================
+
+let currentTool = 'caption';
+let isWaiting = false;
+
+const toolConfig = {
+  caption: {
+    name: 'Caption generator',
+    greeting: `Hi there! I'm your Lensello Caption Generator 👋\n\nTell me about your post and I'll write 3 ready-to-use captions. Just type naturally — for example:`,
+    suggestions: [
+      'Write 3 warm Instagram captions for a golden hour barn wedding, light and airy documentary style',
+      'I need a bold Facebook caption for an engagement shoot in the Cotswolds — relaxed outdoorsy couple in their 30s',
+      'LinkedIn caption about why I stopped doing posed shots — intermediate photographer, professional tone'
+    ],
+    placeholder: 'Describe your post... e.g. 3 Instagram captions for a misty autumn wedding, documentary style, warm tone'
+  },
+  plan: {
+    name: '90-day marketing plan',
+    greeting: `Hi there! I'm your 90-Day Marketing Plan assistant 👋\n\nTell me about your photography business and I'll build you a personalised marketing roadmap. Just type naturally — for example:`,
+    suggestions: [
+      'I\'m a startup photographer in West Sussex with 3 bookings this year and about 2 hours a week for marketing',
+      'Intermediate photographer in Yorkshire, want to go from 10 to 20 weddings, struggling with social media consistency',
+      'Just starting out in London, no bookings yet, 5 hours a week available, not sure where to begin'
+    ],
+    placeholder: 'Tell me about your business... e.g. Startup photographer in Surrey, 2 bookings, 3 hours a week for marketing'
+  },
+  enquiry: {
+    name: 'Enquiry reply assistant',
+    greeting: `Hi there! I'm your Enquiry Reply Assistant 👋\n\nPaste the enquiry you've received below and I'll draft a warm, personalised reply ready to send. Include as much detail as you have — the couple's names, wedding date, venue, and their message.`,
+    suggestions: [
+      'Hi, we\'re getting married on 14th June 2026 at Bury Manor Barn in West Sussex. We loved your portfolio and would love to know if you\'re available and what your packages include. — Emma & Tom',
+      'Hello! We saw your work on Instagram and absolutely love your style. Our wedding is September 2026, countryside venue in the Cotswolds. Are you free? — Jess',
+      'We\'re planning a small intimate wedding next summer and looking for a documentary photographer. Your work is beautiful. Do you have availability? — Sarah & Mike'
+    ],
+    placeholder: 'Paste the enquiry here... include the couple\'s names, wedding date, venue, and their message'
+  }
+};
+
+// Set photographer name
+document.getElementById('userName').textContent = CONFIG.photographerName;
+document.getElementById('userInitials').textContent = CONFIG.photographerInitials;
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+}
+
+function openChat(tool) {
+  currentTool = tool;
+  const tc = toolConfig[tool];
+  document.getElementById('chatToolName').textContent = tc.name;
+  document.getElementById('chatInput').placeholder = tc.placeholder;
+  document.getElementById('messages').innerHTML = '';
+  showView('chat');
+  addGreeting(tc);
+}
+
+function addGreeting(tc) {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  const av = document.createElement('div');
+  av.className = 'msg-avatar ai';
+  av.textContent = 'AI';
+  const bub = document.createElement('div');
+  bub.className = 'bubble ai';
+  let html = tc.greeting.replace(/\n/g, '<br>');
+  if (tc.suggestions.length) {
+    html += '<div class="suggestions">';
+    tc.suggestions.forEach(s => {
+      html += `<button class="sug-chip" onclick="fillInput(this)">${s}</button>`;
+    });
+    html += '</div>';
+  }
+  bub.innerHTML = html;
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function fillInput(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  document.getElementById('chatInput').focus();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function addMessage(role, html) {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg' + (role === 'user' ? ' user' : '');
+  const av = document.createElement('div');
+  av.className = 'msg-avatar ' + role;
+  av.textContent = role === 'user' ? CONFIG.photographerInitials : 'AI';
+  const bub = document.createElement('div');
+  bub.className = 'bubble ' + role;
+  bub.innerHTML = html;
+  wrap.appendChild(av);
+  wrap.appendChild(bub);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  return wrap;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg typing-indicator';
+  wrap.id = 'typingIndicator';
+  const av = document.createElement('div');
+  av.className = 'msg-avatar ai';
+  av.textContent = 'AI';
+  const dots = document.createElement('div');
+  dots.className = 'typing-dots';
+  dots.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  wrap.appendChild(av);
+  wrap.appendChild(dots);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingIndicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  if (isWaiting) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  isWaiting = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  addMessage('user', text.replace(/\n/g, '<br>'));
+  showTyping();
+
+  const webhookUrl = CONFIG.webhooks[currentTool];
+
+  // ============================================================
+  // DEVELOPER NOTE:
+  // This sends the photographer's message to your Zapier webhook.
+  // Zapier receives it, sends it to Claude, and returns the response.
+  // The response.output field should contain Claude's generated text.
+  // Update the response parsing below to match your Zapier output field name.
+  // ============================================================
+
+  try {
+    const res = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        tool: currentTool,
+        photographer: CONFIG.photographerName
+      })
+    });
+
+    const data = await res.json();
+
+    // DEVELOPER: Update 'data.output' to match your Zapier response field name
+    const responseText = data.output || data.caption_output || data.plan_output || data.reply_draft || 'I received your request. Please check your Zapier configuration.';
+
+    removeTyping();
+    addMessage('ai', formatResponse(responseText));
+
+  } catch (err) {
+    removeTyping();
+    addMessage('ai', 'Something went wrong connecting to the AI. Please try again in a moment.');
+    console.error('Webhook error:', err);
+  }
+
+  isWaiting = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('chatInput').focus();
+}
+
+function formatResponse(text) {
+  // Formats Claude's response — detects caption options and makes them copyable
+  if (text.includes('Option 1') || text.includes('option 1')) {
+    const parts = text.split(/Option \d+:/i).filter(p => p.trim());
+    const intro = text.match(/^(.*?)(?=Option 1:)/is)?.[1]?.trim() || 'Here are your 3 captions — ready to post:';
+    let html = `<p style="margin-bottom:10px">${intro}</p>`;
+    parts.forEach((part, i) => {
+      const lines = part.trim().split('\n').filter(l => l.trim());
+      const tags = lines.find(l => l.startsWith('#')) || '';
+      const bodyLines = lines.filter(l => !l.startsWith('#'));
+      html += `<div class="caption-block">
+        <div class="cap-label">Option ${i + 1}</div>
+        <div class="cap-text">${bodyLines.join('<br>')}</div>
+        ${tags ? `<div class="cap-tags">${tags}</div>` : ''}
+        <button class="cap-copy" onclick="copyCaption(this, '${encodeURIComponent(bodyLines.join('\n') + (tags ? '\n' + tags : ''))}')">Copy caption</button>
+      </div>`;
+    });
+    html += `<p style="margin-top:10px;font-size:12px;color:#6b6b6b">Want me to adjust any of these? Just ask.</p>`;
+    return html;
+  }
+  return text.replace(/\n\n/g, '</p><p style="margin-top:8px">').replace(/\n/g, '<br>');
+}
+
+function copyCaption(btn, encodedText) {
+  const text = decodeURIComponent(encodedText);
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copy caption';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
